@@ -1,0 +1,1651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rental Room Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        :root {
+            --whatsapp-primary: #25D366;
+            --whatsapp-primary-dark: #128C7E;
+            --whatsapp-secondary: #34B7F1;
+            --whatsapp-dark-bg: #0B141A;
+            --whatsapp-dark-surface: #1F2C33;
+            --whatsapp-dark-surface-light: #2A3942;
+            --whatsapp-light-bg: #E5DDD5;
+            --whatsapp-light-surface: #FFFFFF;
+            --whatsapp-text-primary: #E9EDEF;
+            --whatsapp-text-secondary: #8696A0;
+            --whatsapp-bubble-out: #005C4B;
+            --whatsapp-bubble-in: #202C33;
+        }
+        
+        body {
+            background-color: var(--whatsapp-light-bg);
+            transition: all 0.3s ease;
+        }
+        
+        /* Light mode improvements */
+        .bg-white { 
+            background-color: var(--whatsapp-light-surface) !important; 
+            border: 1px solid #E5E7EB;
+        }
+        .text-gray-900 { color: #1F2937 !important; }
+        .text-gray-600 { color: #6B7280 !important; }
+        .text-gray-500 { color: #9CA3AF !important; }
+        .border-gray-300 { border-color: #D1D5DB !important; }
+        .border-gray-200 { border-color: #E5E7EB !important; }
+        .bg-gray-50 { background-color: #F9FAFB !important; }
+        .bg-gray-100 { background-color: #F3F4F6 !important; }
+        input, select, textarea { 
+            background-color: #FFFFFF !important; 
+            color: #1F2937 !important; 
+            border-color: #D1D5DB !important; 
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--whatsapp-primary) !important;
+            box-shadow: 0 0 0 3px rgba(37, 211, 102, 0.1) !important;
+        }
+        .bg-blue-600 { background-color: var(--whatsapp-primary) !important; }
+        .hover\\:bg-blue-700:hover { background-color: var(--whatsapp-primary-dark) !important; }
+        .text-blue-600 { color: var(--whatsapp-primary) !important; }
+        .border-blue-500 { border-color: var(--whatsapp-primary) !important; }
+        .bg-blue-100 { background-color: rgba(37, 211, 102, 0.1) !important; }
+        .text-blue-400 { color: var(--whatsapp-primary) !important; }
+        
+        .dark {
+            background-color: var(--whatsapp-dark-bg);
+            color: var(--whatsapp-text-primary);
+        }
+        .dark .bg-white { 
+            background-color: var(--whatsapp-dark-surface) !important; 
+            color: var(--whatsapp-text-primary) !important; 
+            border-color: var(--whatsapp-dark-surface-light) !important;
+        }
+        .dark .text-gray-900 { color: var(--whatsapp-text-primary) !important; }
+        .dark .text-gray-600 { color: var(--whatsapp-text-secondary) !important; }
+        .dark .text-gray-500 { color: var(--whatsapp-text-secondary) !important; }
+        .dark .border-gray-300 { border-color: var(--whatsapp-dark-surface-light) !important; }
+        .dark .border-gray-200 { border-color: var(--whatsapp-dark-surface) !important; }
+        .dark .bg-gray-50 { background-color: var(--whatsapp-dark-surface) !important; }
+        .dark .bg-gray-100 { background-color: var(--whatsapp-dark-surface-light) !important; }
+        .dark .divide-gray-200 { border-color: var(--whatsapp-dark-surface-light) !important; }
+        .dark input, .dark select, .dark textarea { 
+            background-color: var(--whatsapp-dark-surface-light) !important; 
+            color: var(--whatsapp-text-primary) !important; 
+            border-color: var(--whatsapp-dark-surface-light) !important; 
+        }
+        .dark input:focus, .dark select:focus, .dark textarea:focus {
+            border-color: var(--whatsapp-primary) !important;
+            box-shadow: 0 0 0 3px rgba(37, 211, 102, 0.2) !important;
+        }
+        .dark .bg-blue-600 { background-color: var(--whatsapp-primary) !important; }
+        .dark .hover\\:bg-blue-700:hover { background-color: var(--whatsapp-primary-dark) !important; }
+        .dark .text-blue-600 { color: var(--whatsapp-primary) !important; }
+        .dark .border-blue-500 { border-color: var(--whatsapp-primary) !important; }
+        .dark .bg-blue-100 { background-color: var(--whatsapp-bubble-out) !important; }
+        .dark .text-blue-400 { color: var(--whatsapp-primary) !important; }
+        
+        /* WhatsApp theme colors */
+        .bg-whatsapp-primary { background-color: var(--whatsapp-primary); }
+        .bg-whatsapp-primary-dark { background-color: var(--whatsapp-primary-dark); }
+        .bg-whatsapp-secondary { background-color: var(--whatsapp-secondary); }
+        .bg-whatsapp-surface { background-color: var(--whatsapp-light-surface); }
+        .text-whatsapp-primary { color: var(--whatsapp-primary); }
+        .text-whatsapp-secondary { color: var(--whatsapp-secondary); }
+        .border-whatsapp-primary { border-color: var(--whatsapp-primary); }
+        
+        /* Gradient backgrounds */
+        .gradient-bg {
+            background: linear-gradient(135deg, var(--whatsapp-primary) 0%, var(--whatsapp-primary-dark) 50%, var(--whatsapp-secondary) 100%);
+        }
+        .dark .gradient-bg {
+            background: linear-gradient(135deg, var(--whatsapp-dark-bg) 0%, var(--whatsapp-dark-surface) 50%, var(--whatsapp-dark-surface-light) 100%);
+        }
+        
+        /* Card hover effects */
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(37, 211, 102, 0.15);
+        }
+        .dark .card-hover:hover {
+            box-shadow: 0 10px 25px rgba(37, 211, 102, 0.2);
+        }
+        
+        /* Status badges */
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        /* SMS notification styles */
+        .sms-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            max-width: 400px;
+            animation: slideIn 0.3s ease-out;
+            background-color: var(--whatsapp-bubble-out);
+            border: 1px solid var(--whatsapp-primary);
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        /* Header styling */
+        .header-bg {
+            background: var(--whatsapp-primary-dark);
+        }
+        .dark .header-bg {
+            background: var(--whatsapp-dark-surface);
+            border-bottom: 1px solid var(--whatsapp-dark-surface-light);
+        }
+        
+        /* Button styling */
+        .btn-primary {
+            background: var(--whatsapp-primary);
+            border: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3);
+        }
+        .btn-primary:hover {
+            background: var(--whatsapp-primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(37, 211, 102, 0.4);
+        }
+        
+        /* Table styling */
+        .dark thead {
+            background-color: var(--whatsapp-dark-surface-light) !important;
+        }
+        .dark tbody tr:hover {
+            background-color: rgba(37, 211, 102, 0.1) !important;
+        }
+        
+        /* WhatsApp-style message bubbles */
+        .message-bubble-out {
+            background-color: var(--whatsapp-bubble-out);
+            color: var(--whatsapp-text-primary);
+            border-radius: 7.5px 7.5px 7.5px 0;
+        }
+        .message-bubble-in {
+            background-color: var(--whatsapp-bubble-in);
+            color: var(--whatsapp-text-primary);
+            border-radius: 7.5px 7.5px 0 7.5px;
+        }
+        
+        /* Navigation active state */
+        .nav-active {
+            border-bottom-color: var(--whatsapp-primary) !important;
+            color: var(--whatsapp-primary) !important;
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--whatsapp-light-bg);
+        }
+        .dark ::-webkit-scrollbar-track {
+            background: var(--whatsapp-dark-bg);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--whatsapp-primary);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--whatsapp-primary-dark);
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gray-50 transition-colors duration-300">
+    <!-- Theme Toggle -->
+    <div class="fixed top-4 right-4 z-50">
+        <button id="themeToggle" class="bg-whatsapp-primary text-white px-4 py-2 rounded-lg shadow-lg hover:bg-whatsapp-primary-dark transition-colors flex items-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+            Dark Mode
+        </button>
+    </div>
+
+    <!-- Login Screen -->
+    <div id="loginScreen" class="min-h-screen flex items-center justify-center gradient-bg">
+        <div class="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-2xl w-full max-w-md card-hover mx-4">
+            <div class="text-center mb-8">
+                <div class="w-16 h-16 bg-whatsapp-primary rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                    </svg>
+                </div>
+                <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">Room Manager</h1>
+                <p class="text-gray-600 dark:text-gray-300">Modern Rental Management System</p>
+            </div>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">User Type</label>
+                    <select id="userType" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-whatsapp-primary focus:border-transparent">
+                        <option value="tenant">Tenant</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                
+                <div id="adminLogin" class="hidden">
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Admin Username</label>
+                        <input type="text" id="adminUsername" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-whatsapp-primary focus:border-transparent" placeholder="Enter username">
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Admin Password</label>
+                        <div class="relative">
+                            <input type="password" id="adminPassword" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-whatsapp-primary focus:border-transparent" placeholder="Enter password">
+                            <button type="button" id="togglePassword" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-600 dark:text-gray-400">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="tenantLogin" class="hidden">
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Tenant ID</label>
+                        <input type="text" id="tenantId" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-whatsapp-primary focus:border-transparent" placeholder="Enter your unique ID">
+                    </div>
+                </div>
+                
+                <button onclick="login()" class="w-full bg-whatsapp-primary text-white py-3 rounded-lg font-semibold hover:bg-whatsapp-primary-dark transition-colors flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+                    </svg>
+                    Login
+                </button>
+                
+                <div class="text-center mt-4">
+                    <p class="text-sm text-gray-600 dark:text-gray-400">Having trouble logging in? <a href="#" class="text-whatsapp-primary hover:underline">Contact Support</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="adminDashboard" class="hidden min-h-screen bg-gray-50 dark:bg-whatsapp-dark-bg">
+        <!-- Header -->
+        <header class="header-bg shadow-lg border-b border-whatsapp-primary-dark dark:border-whatsapp-dark-surface-light">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col md:flex-row justify-between items-center py-4">
+                    <div class="flex items-center space-x-3 mb-4 md:mb-0">
+                        <div class="w-10 h-10 bg-whatsapp-primary rounded-lg flex items-center justify-center shadow-md">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h1 class="text-2xl font-bold text-white">Admin Dashboard</h1>
+                            <p class="text-sm text-blue-100">Rental Management System</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="flex items-center space-x-2">
+                            <div class="w-8 h-8 bg-whatsapp-primary-dark rounded-full flex items-center justify-center shadow-sm">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                </svg>
+                            </div>
+                            <span class="text-white font-medium">Welcome, Admin</span>
+                        </div>
+                        <button onclick="logout()" class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors shadow-sm flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                            </svg>
+                            Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="bg-white dark:bg-whatsapp-dark-surface shadow-sm overflow-x-auto">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex space-x-4 md:space-x-8">
+                    <button onclick="showAdminSection('tenants', event)" class="admin-nav-btn py-4 px-2 border-b-2 border-whatsapp-primary text-whatsapp-primary font-medium flex items-center whitespace-nowrap">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
+                        Tenants
+                    </button>
+                    <button onclick="showAdminSection('reports', event)" class="admin-nav-btn py-4 px-2 border-b-2 border-transparent text-gray-500 hover:text-whatsapp-primary dark:text-gray-300 dark:hover:text-whatsapp-primary flex items-center whitespace-nowrap">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                        </svg>
+                        Reports
+                    </button>
+                    <button onclick="showAdminSection('reminders', event)" class="admin-nav-btn py-4 px-2 border-b-2 border-transparent text-gray-500 hover:text-whatsapp-primary dark:text-gray-300 dark:hover:text-whatsapp-primary flex items-center whitespace-nowrap">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                        </svg>
+                        Reminders
+                    </button>
+                    <button onclick="showAdminSection('deleted', event)" class="admin-nav-btn py-4 px-2 border-b-2 border-transparent text-gray-500 hover:text-whatsapp-primary dark:text-gray-300 dark:hover:text-whatsapp-primary flex items-center whitespace-nowrap">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                        Deleted History
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Admin Content -->
+        <main class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+            <!-- Tenants Section -->
+            <div id="adminTenants" class="admin-section">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+                    <div>
+                        <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Tenant Management</h2>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">Manage all your tenants in one place</p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <div class="relative">
+                            <input type="text" id="searchTenant" placeholder="Search tenants..." class="pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-whatsapp-primary focus:border-transparent">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                </svg>
+                            </div>
+                        </div>
+                        <button type="button" onclick="showAddTenantModal()" class="bg-whatsapp-primary text-white px-4 py-2 rounded-lg shadow-md flex items-center hover:bg-whatsapp-primary-dark transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                            </svg>
+                            Add New Tenant
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-whatsapp-dark-surface rounded-lg shadow overflow-hidden overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                        <thead class="bg-gray-50 dark:bg-whatsapp-dark-surface-light">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-12">
+                                    <input type="checkbox" id="selectAllCheckbox" class="h-4 w-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500">
+                                </th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Tenant ID</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Name</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Room</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Rent Status</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Due Amount</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Other Bills</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                                    Actions
+                                    <button id="bulkDeleteBtn" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors shadow-md hidden mr-3 flex items-center">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                        </svg>
+                                        Bulk Delete
+                                    </button>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody id="tenantsTable" class="bg-white dark:bg-whatsapp-dark-surface divide-y divide-gray-200 dark:divide-gray-700">
+                            <!-- Tenants will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Reports Section -->
+            <div id="adminReports" class="admin-section hidden">
+                <h2 class="text-xl font-semibold text-gray-900 mb-6">Reports & Analytics</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-white p-6 rounded-lg shadow">
+                        <h3 class="text-lg font-medium text-gray-900 mb-2">Total Tenants</h3>
+                        <p class="text-3xl font-bold text-blue-600" id="totalTenants">0</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow">
+                        <h3 class="text-lg font-medium text-gray-900 mb-2">Monthly Revenue</h3>
+                        <p class="text-3xl font-bold text-green-600" id="monthlyRevenue">₹0</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow">
+                        <h3 class="text-lg font-medium text-gray-900 mb-2">Pending Payments</h3>
+                        <p class="text-3xl font-bold text-red-600" id="pendingPayments">₹0</p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow">
+                    <h3 class="text-lg font-medium text-gray-900 mb-4">Download Reports</h3>
+                    <div class="flex flex-wrap gap-4">
+                        <select id="reportPeriod" class="px-4 py-2 border border-gray-300 rounded-lg">
+                            <option value="current">Current Month</option>
+                            <option value="last">Last Month</option>
+                            <option value="year">Current Year</option>
+                        </select>
+                        <button onclick="downloadReport('pdf')" class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors">
+                            📄 Download PDF
+                        </button>
+                        <button onclick="downloadReport('excel')" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors">
+                            📊 Download Excel
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reminders Section -->
+            <div id="adminReminders" class="admin-section hidden">
+                <h2 class="text-xl font-semibold text-gray-900 mb-6">Payment Reminders</h2>
+                <div id="remindersList" class="space-y-4">
+                    <!-- Reminders will be populated here -->
+                </div>
+            </div>
+
+            <!-- Deleted History Section -->
+            <div id="adminDeleted" class="admin-section hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-semibold text-gray-900">Deleted Tenants History</h2>
+                    <div class="flex space-x-2">
+                        <button onclick="downloadDeletedHistoryReport()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                            📄 Download All History
+                        </button>
+                        <button id="bulkRestoreBtn" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors shadow-md hidden mr-3">
+                            ↩️ Bulk Restore
+                        </button>
+                        <button id="bulkPermanentDeleteBtn" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors shadow-md hidden">
+                            🗑️ Permanent Delete
+                        </button>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow overflow-hidden">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-12">
+                                    <input type="checkbox" id="selectAllDeletedCheckbox" class="h-4 w-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500">
+                                </th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tenant ID</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Room</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Deleted Date</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="deletedTenantsTable" class="bg-white divide-y divide-gray-200">
+                            <!-- Deleted tenants will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Tenant Dashboard -->
+    <div id="tenantDashboard" class="hidden min-h-screen bg-gray-50">
+        <!-- Header -->
+        <header class="bg-white shadow-sm border-b">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center py-4">
+                    <div class="flex items-center">
+                        <h1 class="text-2xl font-bold text-gray-900">🏠 Tenant Portal</h1>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <span class="text-gray-600" id="tenantWelcome">Welcome, Tenant</span>
+                        <button onclick="logout()" class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors">
+                            Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Tenant Content -->
+        <main class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Current Status -->
+                <div class="bg-white p-6 rounded-lg shadow">
+                    <h2 class="text-xl font-semibold text-gray-900 mb-4">Current Status</h2>
+                    <div id="tenantStatus" class="space-y-3">
+                        <!-- Status will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Payment History -->
+                <div class="bg-white p-6 rounded-lg shadow">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-semibold text-gray-900">Payment History</h2>
+                        <button onclick="downloadTenantReport()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                            📄 Download
+                        </button>
+                    </div>
+                    <div id="tenantPaymentHistory" class="space-y-3 max-h-96 overflow-y-auto">
+                        <!-- Payment history will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Tenant Modal -->
+    <div id="addTenantModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-xl w-full max-w-md">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Add New Tenant</h3>
+                <button type="button" onclick="closeAddTenantModal()" class="text-gray-400 hover:text-gray-600 dark:text-gray-300 dark:hover:text-gray-100">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <form id="addTenantForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Full Name</label>
+                    <input type="text" id="tenantName" name="tenantName" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Room Number</label>
+                    <input type="text" id="roomNumber" name="roomNumber" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Monthly Rent (₹)</label>
+                    <input type="number" id="monthlyRent" name="rentAmount" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Security Deposit (₹)</label>
+                    <input type="number" id="securityDeposit" name="securityDeposit" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Phone Number</label>
+                    <input type="tel" id="phoneNumber" name="phoneNumber" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Documents (Passport photos, ID, etc.)</label>
+                    <input type="file" id="tenantDocuments" multiple accept="image/*,.pdf" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600">
+                </div>
+                <div class="flex justify-end space-x-3 pt-4">
+                    <button type="button" onclick="closeAddTenantModal()" class="px-4 py-2 text-gray-600 hover:text-gray-800 dark:text-gray-300 dark:hover:text-white">
+                        Cancel
+                    </button>
+                    <button type="submit" class="bg-whatsapp-primary text-white px-4 py-2 rounded-lg hover:bg-whatsapp-primary-dark transition-colors">
+                        Add Tenant
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div id="paymentModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white p-6 rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">Payment Management</h3>
+            
+            <!-- Tab Navigation -->
+            <div class="flex border-b mb-4">
+                <button onclick="showPaymentTab('payment')" id="paymentTab" class="payment-tab px-4 py-2 border-b-2 border-blue-500 text-blue-600 font-medium">
+                    💰 Record Payment
+                </button>
+                <button onclick="showPaymentTab('bills')" id="billsTab" class="payment-tab px-4 py-2 border-b-2 border-transparent text-gray-500 hover:text-gray-700">
+                    📋 Other Bills
+                </button>
+            </div>
+
+            <!-- Payment Section -->
+            <div id="paymentSection" class="payment-section">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Payment Type</label>
+                        <select id="paymentType" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                            <option value="rent">Monthly Rent</option>
+                            <option value="maintenance">Maintenance</option>
+                            <option value="electricity">Electricity</option>
+                            <option value="water">Water</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Amount (₹)</label>
+                        <input type="number" id="paymentAmount" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Payment Method</label>
+                        <select id="paymentMethod" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                            <option value="cash">Cash</option>
+                            <option value="online">Online Transfer</option>
+                            <option value="cheque">Cheque</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Notes</label>
+                        <textarea id="paymentNotes" class="w-full px-3 py-2 border border-gray-300 rounded-lg" rows="3"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Other Bills Section -->
+            <div id="billsSection" class="payment-section hidden">
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center">
+                        <h4 class="font-medium text-gray-900">Add New Bill</h4>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Bill Type</label>
+                            <select id="newBillType" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                                <option value="maintenance">Maintenance</option>
+                                <option value="electricity">Electricity</option>
+                                <option value="water">Water</option>
+                                <option value="internet">Internet</option>
+                                <option value="parking">Parking</option>
+                                <option value="security">Security Deposit</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Amount (₹)</label>
+                            <input type="number" id="newBillAmount" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                        <input type="text" id="newBillDescription" class="w-full px-3 py-2 border border-gray-300 rounded-lg" placeholder="Bill description">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Due Date</label>
+                        <input type="date" id="newBillDueDate" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                    </div>
+                    
+                    <button onclick="addOtherBill()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                        Add Bill
+                    </button>
+                    
+                    <!-- Existing Bills List -->
+                    <div class="mt-6">
+                        <h4 class="font-medium text-gray-900 mb-3">Current Bills</h4>
+                        <div id="currentBillsList" class="space-y-2">
+                            <!-- Bills will be populated here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end space-x-3 pt-4 border-t">
+                <button type="button" onclick="closePaymentModal()" class="px-4 py-2 text-gray-600 hover:text-gray-800">
+                    Cancel
+                </button>
+                <button type="button" id="processPaymentBtn" onclick="processPayment()" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors">
+                    Mark as Paid
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Tenant Modal -->
+    <div id="editTenantModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white p-6 rounded-lg shadow-xl w-full max-w-md">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">Edit Tenant</h3>
+            <form id="editTenantForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
+                    <input type="text" id="editTenantName" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Room Number</label>
+                    <input type="text" id="editRoomNumber" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Monthly Rent (₹)</label>
+                    <input type="number" id="editMonthlyRent" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Security Deposit (₹)</label>
+                    <input type="number" id="editSecurityDeposit" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Phone Number</label>
+                    <input type="tel" id="editPhoneNumber" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Documents (Passport photos, ID, etc.)</label>
+                    <input type="file" id="editTenantDocuments" multiple accept="image/*,.pdf" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="flex justify-end space-x-3 pt-4">
+                    <button type="button" onclick="closeEditTenantModal()" class="px-4 py-2 text-gray-600 hover:text-gray-800">
+                        Cancel
+                    </button>
+                    <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                        Update Tenant
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteConfirmModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white p-6 rounded-lg shadow-xl w-full max-w-md">
+            <h3 class="text-lg font-semibold text-red-600 mb-4">⚠️ Confirm Deletion</h3>
+            <div id="deleteConfirmContent" class="mb-6">
+                <!-- Content will be populated -->
+            </div>
+            <div class="flex justify-end space-x-3">
+                <button type="button" onclick="closeDeleteConfirmModal()" class="px-4 py-2 text-gray-600 hover:text-gray-800">
+                    Cancel
+                </button>
+                <button type="button" onclick="confirmDelete()" class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors">
+                    Delete Tenant
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SMS Confirmation Modal -->
+    <div id="smsConfirmModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-xl w-full max-w-lg">
+            <h3 class="text-lg font-semibold text-whatsapp-primary mb-4">📱 Send SMS Reminder</h3>
+            <div id="smsConfirmContent" class="mb-6">
+                <!-- Content will be populated -->
+            </div>
+            <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg mb-4">
+                <h4 class="font-medium text-gray-900 dark:text-white mb-2">Message Preview:</h4>
+                <div id="smsMessagePreview" class="text-sm text-gray-600 dark:text-gray-300 bg-white dark:bg-gray-600 p-3 rounded border-l-4 border-whatsapp-primary">
+                    <!-- Message preview will be populated -->
+                </div>
+            </div>
+            <div class="flex justify-end space-x-3">
+                <button type="button" onclick="closeSMSConfirmModal()" class="px-4 py-2 text-gray-600 hover:text-gray-800 dark:text-gray-300 dark:hover:text-gray-100">
+                    Cancel
+                </button>
+                <button type="button" onclick="confirmSendSMS()" class="bg-whatsapp-primary text-white px-4 py-2 rounded-lg hover:bg-whatsapp-primary-dark transition-colors">
+                    📱 Send SMS
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Tenant Modal -->
+    <div id="addTenantModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white dark:bg-whatsapp-dark-surface p-6 rounded-lg shadow-xl w-full max-w-md mx-4">
+            <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-6 flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-whatsapp-primary mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+                </svg>
+                Add New Tenant
+            </h3>
+            <form id="addTenantForm" onsubmit="addNewTenant(event)">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Full Name</label>
+                        <input type="text" id="tenantName" required class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-whatsapp-primary dark:bg-whatsapp-dark-surface-light dark:text-white">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Room Number</label>
+                        <input type="text" id="roomNumber" required class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-whatsapp-primary dark:bg-whatsapp-dark-surface-light dark:text-white">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Monthly Rent (₹)</label>
+                        <input type="number" id="monthlyRent" required class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-whatsapp-primary dark:bg-whatsapp-dark-surface-light dark:text-white">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Security Deposit (₹)</label>
+                        <input type="number" id="securityDeposit" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-whatsapp-primary dark:bg-whatsapp-dark-surface-light dark:text-white">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Phone Number</label>
+                        <input type="tel" id="phoneNumber" required class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-whatsapp-primary dark:bg-whatsapp-dark-surface-light dark:text-white">
+                    </div>
+                </div>
+                <div class="flex justify-end space-x-3 pt-6">
+                    <button type="button" onclick="closeAddTenantModal()" class="px-4 py-2 text-gray-600 hover:text-gray-800 dark:text-gray-300 dark:hover:text-white">
+                        Cancel
+                    </button>
+                    <button type="submit" class="bg-whatsapp-primary text-white px-4 py-2 rounded-lg hover:bg-whatsapp-primary-dark transition-colors flex items-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                        </svg>
+                        Add Tenant
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Custom Alert Modal -->
+    <div id="customAlertModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-xl w-full max-w-md">
+            <div class="flex items-center mb-4">
+                <div class="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900 flex items-center justify-center mr-3">
+                    <span class="text-blue-600 dark:text-blue-400 text-lg">ℹ️</span>
+                </div>
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white" id="customAlertTitle">Information</h3>
+            </div>
+            <div class="mb-6">
+                <p class="text-gray-600 dark:text-gray-300" id="customAlertMessage"></p>
+            </div>
+            <div class="flex justify-end">
+                <button type="button" onclick="closeCustomAlert()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                    OK
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Confirm Modal -->
+    <div id="customConfirmModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-xl w-full max-w-md">
+            <div class="flex items-center mb-4">
+                <div class="w-10 h-10 rounded-full bg-yellow-100 dark:bg-yellow-900 flex items-center justify-center mr-3">
+                    <span class="text-yellow-600 dark:text-yellow-400 text-lg">⚠️</span>
+                </div>
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white" id="customConfirmTitle">Confirm</h3>
+            </div>
+            <div class="mb-6">
+                <p class="text-gray-600 dark:text-gray-300" id="customConfirmMessage"></p>
+            </div>
+            <div class="flex justify-end space-x-3">
+                <button type="button" onclick="closeCustomConfirm()" class="px-4 py-2 text-gray-600 hover:text-gray-800 dark:text-gray-300 dark:hover:text-gray-100">
+                    Cancel
+                </button>
+                <button type="button" onclick="confirmCustomConfirm()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                    Confirm
+                </button>
+            </div>
+        </div>
+    </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Tenant Profile Modal -->
+    <div id="tenantProfileModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Tenant Profile</h3>
+                <button type="button" onclick="closeTenantProfileModal()" class="text-gray-400 hover:text-gray-600 dark:text-gray-300 dark:hover:text-gray-100">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div id="tenantProfileContent" class="space-y-4">
+                <!-- Tenant profile content will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="app_fixed.js"></script>
+    
+    <script>
+        // Function to show the Add Tenant Modal
+        function showAddTenantModal() {
+            document.getElementById('addTenantModal').classList.remove('hidden');
+        }
+        
+        // Function to close the Add Tenant Modal
+        function closeAddTenantModal() {
+            document.getElementById('addTenantModal').classList.add('hidden');
+            // Reset the form
+            document.getElementById('addTenantForm').reset();
+        }
+        
+        // Function to handle form submission
+        function addNewTenant(e) {
+            e.preventDefault();
+            
+            // Get form values - using correct element IDs
+            const name = document.getElementById('tenantName').value;
+            const roomNumber = document.getElementById('roomNumber').value;
+            const rent = document.getElementById('monthlyRent').value;
+            const securityDeposit = document.getElementById('securityDeposit').value;
+            const phoneNumber = document.getElementById('phoneNumber').value;
+            
+            // Validate form
+            if (!name || !roomNumber || !rent || !phoneNumber) {
+                showCustomAlert('Error', 'Please fill all required fields.');
+                return;
+            }
+            
+            // Create new tenant object with proper structure
+            const newTenant = {
+                id: generateUniqueId(),
+                name: name,
+                room: roomNumber,
+                rent: parseInt(rent),
+                securityDeposit: parseInt(securityDeposit) || 0,
+                phone: phoneNumber,
+                joinDate: new Date().toISOString().split('T')[0],
+                payments: [],
+                otherBills: [],
+                documents: [],
+                reminderCount: 0
+            };
+            
+            // Initialize tenants array if it doesn't exist
+            if (typeof tenants === 'undefined' || !tenants) {
+                window.tenants = [];
+            }
+            
+            // Add to tenants array
+            tenants.push(newTenant);
+            localStorage.setItem('tenants', JSON.stringify(tenants));
+            
+            // Add tenant to the table
+            addTenantToTable(newTenant);
+            
+            // Update tenant count
+            updateTenantCount();
+            
+            // Show success message
+            showCustomAlert('Success', 'Tenant added successfully!');
+            
+            // Close the modal and reset form
+            closeAddTenantModal();
+            document.getElementById('addTenantForm').reset();
+        }
+        
+        // Show tenant profile
+        function showTenantProfile(tenantId) {
+            const tenant = tenants.find(t => t.id === tenantId);
+            if (!tenant) return;
+            
+            const profileContent = document.getElementById('tenantProfileContent');
+            profileContent.innerHTML = `
+                <div class="bg-white dark:bg-gray-700 rounded-lg shadow p-6">
+                    <div class="flex items-center space-x-4 mb-6">
+                        <div class="w-16 h-16 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center">
+                            <span class="text-blue-600 dark:text-blue-400 text-2xl">👤</span>
+                        </div>
+                        <div>
+                            <h2 class="text-2xl font-bold text-gray-900 dark:text-white">${tenant.name}</h2>
+                            <p class="text-gray-600 dark:text-gray-300">Tenant ID: ${tenant.id}</p>
+                        </div>
+                        <div class="ml-auto flex space-x-2">
+                            <button onclick="downloadTenantProfile('${tenant.id}')" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors">
+                                📥 Download Profile
+                            </button>
+                            <button onclick="openEditFromProfile('${tenant.id}')" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                                ✏️ Edit Profile
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <div class="bg-gray-50 dark:bg-gray-600 rounded-lg p-4">
+                            <h3 class="font-medium text-gray-900 dark:text-white mb-2">Personal Information</h3>
+                            <div class="space-y-2">
+                                <p class="text-sm"><span class="font-medium">Phone:</span> ${tenant.phone || 'N/A'}</p>
+                                <p class="text-sm"><span class="font-medium">Room:</span> ${tenant.room}</p>
+                                <p class="text-sm"><span class="font-medium">Join Date:</span> ${tenant.joinDate}</p>
+                                ${tenant.securityDeposit ? `<p class="text-sm"><span class="font-medium">Security Deposit:</span> ₹${tenant.securityDeposit}</p>` : ''}
+                            </div>
+                        </div>
+                        
+                        <div class="bg-gray-50 dark:bg-gray-600 rounded-lg p-4">
+                            <h3 class="font-medium text-gray-900 dark:text-white mb-2">Financial Information</h3>
+                            <div class="space-y-2">
+                                <p class="text-sm"><span class="font-medium">Monthly Rent:</span> ₹${tenant.rent}</p>
+                                <p class="text-sm"><span class="font-medium">Current Status:</span> 
+                                    <span class="text-green-600 dark:text-green-400">Active</span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-50 dark:bg-gray-600 rounded-lg p-4 mt-6">
+                        <div class="flex justify-between items-center mb-3">
+                            <h3 class="font-medium text-gray-900 dark:text-white">Uploaded Documents</h3>
+                            <button onclick="openDocumentUploadModal('${tenant.id}')" class="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700 transition-colors">
+                                📤 Upload Document
+                            </button>
+                        </div>
+                        ${tenant.documents && tenant.documents.length > 0 ? 
+                            `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                ${tenant.documents.map(doc => `
+                                    <div class="border border-gray-200 dark:border-gray-500 rounded-lg p-3">
+                                        <div class="flex justify-between items-start">
+                                            <div>
+                                                <p class="text-sm font-medium text-gray-900 dark:text-white">${doc.name}</p>
+                                                <p class="text-xs text-gray-600 dark:text-gray-300">${doc.type} • ${new Date(doc.uploadDate).toLocaleDateString()}</p>
+                                            </div>
+                                            <div class="flex space-x-1">
+                                                ${doc.type.startsWith('image/') ? 
+                                                    `<button onclick="viewDocument('${doc.data}')" class="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300">
+                                                        👁️
+                                                    </button>` : 
+                                                    `<a href="${doc.data}" download="${doc.name}" class="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300">
+                                                        📥
+                                                    </a>`}
+                                                <button onclick="deleteDocument('${tenant.id}', ${doc.id})" class="text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300">
+                                                    🗑️
+                                                </button>
+                                            </div>
+                                        </div>
+                                        ${doc.type.startsWith('image/') ? 
+                                            `<img src="${doc.data}" alt="${doc.name}" class="mt-2 max-h-32 object-contain rounded">` : ''}
+                                    </div>
+                                `).join('')}
+                            </div>` : 
+                            `<p class="text-gray-600 dark:text-gray-300 text-center py-4">No documents uploaded</p>`}
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('tenantProfileModal').classList.remove('hidden');
+        }
+        
+        // Close tenant profile modal
+        function closeTenantProfileModal() {
+            document.getElementById('tenantProfileModal').classList.add('hidden');
+        }
+        
+        // Open document upload modal
+        function openDocumentUploadModal(tenantId) {
+            const tenant = tenants.find(t => t.id === tenantId);
+            if (!tenant) return;
+            
+            // Create a simple modal for document upload
+            const modal = document.createElement('div');
+            modal.id = 'documentUploadModal';
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-xl w-full max-w-md">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Upload Document</h3>
+                        <button type="button" onclick="closeDocumentUploadModal()" class="text-gray-400 hover:text-gray-600 dark:text-gray-300 dark:hover:text-gray-100">
+                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Select Document</label>
+                        <input type="file" id="documentUploadInput" multiple accept="image/*,.pdf,.doc,.docx" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600">
+                    </div>
+                    <div class="flex justify-end space-x-3">
+                        <button type="button" onclick="closeDocumentUploadModal()" class="px-4 py-2 text-gray-600 hover:text-gray-800 dark:text-gray-300 dark:hover:text-gray-100">
+                            Cancel
+                        </button>
+                        <button type="button" onclick="uploadDocuments('${tenantId}')" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                            Upload
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+        }
+        
+        // Close document upload modal
+        function closeDocumentUploadModal() {
+            const modal = document.getElementById('documentUploadModal');
+            if (modal) {
+                modal.remove();
+            }
+        }
+        
+        // Upload documents
+        function uploadDocuments(tenantId) {
+            const tenant = tenants.find(t => t.id === tenantId);
+            if (!tenant) return;
+            
+            const fileInput = document.getElementById('documentUploadInput');
+            if (fileInput.files.length > 0) {
+                // Process files
+                const files = fileInput.files;
+                let processedCount = 0;
+                const totalFiles = files.length;
+                
+                for (let i = 0; i < files.length; i++) {
+                    const file = files[i];
+                    const reader = new FileReader();
+                    
+                    reader.onload = function(e) {
+                        const document = {
+                            id: Date.now() + i, // Simple ID generation
+                            name: file.name,
+                            type: file.type,
+                            size: file.size,
+                            data: e.target.result,
+                            uploadDate: new Date().toISOString()
+                        };
+                        
+                        tenant.documents.push(document);
+                        processedCount++;
+                        
+                        // Save after all files are processed
+                        if (processedCount === totalFiles) {
+                            localStorage.setItem('tenants', JSON.stringify(tenants));
+                            
+                            // Notify tenant of document upload
+                            notifyTenantOfUpdate(tenant, `${totalFiles} document(s) uploaded by admin: ${Array.from(files).map(f => f.name).join(', ')}`);
+                            
+                            // Refresh the tenant profile
+                            closeDocumentUploadModal();
+                            showTenantProfile(tenantId);
+                            
+                            showCustomAlert('Success', `${totalFiles} document(s) uploaded successfully!`);
+                        }
+                    };
+                    
+                    reader.readAsDataURL(file);
+                }
+            } else {
+                showCustomAlert('Error', 'Please select at least one document to upload.');
+            }
+        }
+        
+        // Delete document
+        function deleteDocument(tenantId, documentId) {
+            showCustomConfirm('Are you sure you want to delete this document?', 'Confirm Delete Document', function() {
+                const tenant = tenants.find(t => t.id === tenantId);
+                if (!tenant) return;
+                
+                const document = tenant.documents.find(d => d.id === documentId);
+                if (document) {
+                    const documentName = document.name;
+                    tenant.documents = tenant.documents.filter(d => d.id !== documentId);
+                    localStorage.setItem('tenants', JSON.stringify(tenants));
+                    
+                    // Notify tenant of document deletion
+                    notifyTenantOfUpdate(tenant, `Document "${documentName}" deleted by admin`);
+                    
+                    // Refresh the tenant profile
+                    showTenantProfile(tenantId);
+                    
+                    showCustomAlert('Success', 'Document deleted successfully!');
+                }
+            });
+        }
+        
+        // Notify tenant of profile update
+        function notifyTenantOfUpdate(tenant, changes) {
+            // In a real application, this would send an SMS or email
+            // For now, we'll just add it to the tenant's notification history
+            if (!tenant.notifications) {
+                tenant.notifications = [];
+            }
+            
+            const notification = {
+                id: Date.now(),
+                message: `Your profile has been updated by admin. Changes: ${changes}`,
+                date: new Date().toISOString().split('T')[0],
+                time: new Date().toLocaleTimeString(),
+                read: false
+            };
+            
+            tenant.notifications.push(notification);
+            
+            // Also add to admin activity log
+            logAdminActivity(tenant.id, `Profile updated: ${changes}`, 'profile_update');
+        }
+
+        // Edit tenant form submission
+        document.getElementById('editTenantForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const tenant = tenants.find(t => t.id === currentTenantId);
+            const oldRent = tenant.rent;
+            const oldSecurityDeposit = tenant.securityDeposit || 0;
+            const oldName = tenant.name;
+            const oldRoom = tenant.room;
+            const oldPhone = tenant.phone;
+            
+            tenant.name = document.getElementById('editTenantName').value;
+            tenant.room = document.getElementById('editRoomNumber').value;
+            tenant.rent = parseInt(document.getElementById('editMonthlyRent').value);
+            tenant.securityDeposit = parseInt(document.getElementById('editSecurityDeposit').value) || 0;
+            tenant.phone = document.getElementById('editPhoneNumber').value;
+            
+            // Prepare notification message with arrow format
+            let changes = [];
+            if (oldName !== tenant.name) changes.push(`Name: ${oldName} → ${tenant.name}`);
+            if (oldRoom !== tenant.room) changes.push(`Room: ${oldRoom} → ${tenant.room}`);
+            if (oldRent !== tenant.rent) changes.push(`Rent: ₹${oldRent} → ₹${tenant.rent}`);
+            if (oldSecurityDeposit !== tenant.securityDeposit) changes.push(`Security Deposit: ₹${oldSecurityDeposit} → ₹${tenant.securityDeposit}`);
+            if (oldPhone !== tenant.phone) changes.push(`Phone: ${oldPhone || 'N/A'} → ${tenant.phone || 'N/A'}`);
+            
+            // Handle document uploads
+            const fileInput = document.getElementById('editTenantDocuments');
+            if (fileInput.files.length > 0) {
+                // Process files
+                const files = fileInput.files;
+                let processedCount = 0;
+                const totalFiles = files.length;
+                
+                for (let i = 0; i < files.length; i++) {
+                    const file = files[i];
+                    const reader = new FileReader();
+                    
+                    reader.onload = function(e) {
+                        const document = {
+                            id: Date.now() + i, // Simple ID generation
+                            name: file.name,
+                            type: file.type,
+                            size: file.size,
+                            data: e.target.result,
+                            uploadDate: new Date().toISOString()
+                        };
+                        
+                        if (!tenant.documents) {
+                            tenant.documents = [];
+                        }
+                        tenant.documents.push(document);
+                        processedCount++;
+                        
+                        // Save and notify after all files are processed
+                        if (processedCount === totalFiles) {
+                            localStorage.setItem('tenants', JSON.stringify(tenants));
+                            
+                            // Create notification message
+                            let notificationMessage = '';
+                            if (changes.length > 0) {
+                                notificationMessage = changes.join(', ');
+                            } else {
+                                notificationMessage = 'Profile information updated';
+                            }
+                            
+                            // Notify tenant of changes
+                            notifyTenantOfUpdate(tenant, notificationMessage);
+                            
+                            // Log rent change if it changed
+                            if (oldRent !== tenant.rent) {
+                                logAdminActivity(tenant.id, `Rent amount changed from Rs ${oldRent} to Rs ${tenant.rent}`, 'rent_change');
+                            }
+                            
+                            closeEditTenantModal();
+                            loadTenants();
+                            showCustomAlert('Success', 'Tenant updated successfully!');
+                            
+                            // Refresh tenant profile if it's open
+                            if (document.getElementById('tenantProfileModal') && !document.getElementById('tenantProfileModal').classList.contains('hidden')) {
+                                showTenantProfile(currentTenantId);
+                            }
+                        }
+                    };
+                    
+                    reader.readAsDataURL(file);
+                }
+                changes.push(`${fileInput.files.length} document(s) uploaded`);
+            } else {
+                // No documents to upload, save immediately
+                localStorage.setItem('tenants', JSON.stringify(tenants));
+                
+                // Create notification message
+                let notificationMessage = '';
+                if (changes.length > 0) {
+                    notificationMessage = changes.join(', ');
+                } else {
+                    notificationMessage = 'Profile information updated';
+                }
+                
+                // Notify tenant of changes
+                notifyTenantOfUpdate(tenant, notificationMessage);
+                
+                // Log rent change if it changed
+                if (oldRent !== tenant.rent) {
+                    logAdminActivity(tenant.id, `Rent amount changed from Rs ${oldRent} to Rs ${tenant.rent}`, 'rent_change');
+                }
+                
+                closeEditTenantModal();
+                loadTenants();
+                showCustomAlert('Success', 'Tenant updated successfully!');
+                
+                // Refresh tenant profile if it's open
+                if (document.getElementById('tenantProfileModal') && !document.getElementById('tenantProfileModal').classList.contains('hidden')) {
+                    showTenantProfile(currentTenantId);
+                }
+            }
+        });
+
+        // Download tenant profile with full history and documents
+        function downloadTenantProfile(tenantId) {
+            const tenant = tenants.find(t => t.id === tenantId);
+            if (!tenant) return;
+            
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Header with better formatting
+            doc.setFontSize(22);
+            doc.setFont(undefined, 'bold');
+            doc.text('TENANT PROFILE REPORT', 20, 20);
+            
+            doc.setFontSize(10);
+            doc.setFont(undefined, 'normal');
+            doc.text(`Generated on: ${new Date().toLocaleDateString()} at ${new Date().toLocaleTimeString()}`, 20, 30);
+            
+            // Tenant Information Section
+            let y = 45;
+            doc.setFontSize(16);
+            doc.setFont(undefined, 'bold');
+            doc.text(`Tenant: ${tenant.name} (${tenant.id})`, 20, y);
+            doc.setFont(undefined, 'normal');
+            y += 10;
+            
+            doc.setFillColor(240, 240, 240);
+            doc.rect(15, y, 180, 40, 'F');
+            
+            doc.setFontSize(12);
+            doc.text(`Name: ${tenant.name}`, 20, y + 8);
+            doc.text(`ID: ${tenant.id}`, 20, y + 16);
+            doc.text(`Room: ${tenant.room}`, 20, y + 24);
+            doc.text(`Phone: ${tenant.phone || 'N/A'}`, 20, y + 32);
+            
+            doc.text(`Monthly Rent: Rs ${tenant.rent.toLocaleString()}`, 120, y + 8);
+            doc.text(`Join Date: ${tenant.joinDate}`, 120, y + 16);
+            if (tenant.securityDeposit) {
+                doc.text(`Security Deposit: Rs ${tenant.securityDeposit.toLocaleString()}`, 120, y + 24);
+            }
+            
+            // Payment History Section
+            y += 60;
+            if (y > 250) {
+                doc.addPage();
+                y = 20;
+            }
+            
+            doc.setFontSize(14);
+            doc.setFont(undefined, 'bold');
+            doc.text('Payment History:', 20, y);
+            doc.setFont(undefined, 'normal');
+            y += 15;
+            
+            if (tenant.payments && tenant.payments.length > 0) {
+                // Table headers with better formatting
+                doc.setFontSize(10);
+                doc.setFillColor(240, 240, 240);
+                doc.rect(15, y - 7, 180, 10, 'F');
+                
+                doc.setFont(undefined, 'bold');
+                doc.text('Date', 20, y);
+                doc.text('Type', 50, y);
+                doc.text('Amount (Rs)', 100, y, null, null, 'right');
+                doc.text('Method', 130, y);
+                doc.text('Notes', 160, y);
+                
+                doc.setFont(undefined, 'normal');
+                doc.line(15, y + 3, 195, y + 3);
+                y += 12;
+                
+                // Sort payments by date (newest first)
+                const sortedPayments = [...tenant.payments].sort((a, b) => new Date(b.date) - new Date(a.date));
+                
+                // Table data with better alignment
+                sortedPayments.forEach((payment, index) => {
+                    // Alternate row colors
+                    if (index % 2 === 1) {
+                        doc.setFillColor(248, 248, 248);
+                        doc.rect(15, y - 6, 180, 8, 'F');
+                    }
+                    
+                    doc.text(payment.date, 20, y);
+                    doc.text(payment.type.charAt(0).toUpperCase() + payment.type.slice(1), 50, y);
+                    doc.text(payment.amount.toLocaleString(), 100, y, null, null, 'right');
+                    doc.text(payment.method, 130, y);
+                    doc.text((payment.notes || '').substring(0, 20), 160, y);
+                    
+                    y += 8;
+                    
+                    // Check if we need a new page
+                    if (y > 270) {
+                        doc.addPage();
+                        y = 20;
+                        
+                        // Repeat headers
+                        doc.setFillColor(240, 240, 240);
+                        doc.rect(15, y - 7, 180, 10, 'F');
+                        
+                        doc.setFont(undefined, 'bold');
+                        doc.text('Date', 20, y);
+                        doc.text('Type', 50, y);
+                        doc.text('Amount (Rs)', 100, y, null, null, 'right');
+                        doc.text('Method', 130, y);
+                        doc.text('Notes', 160, y);
+                        
+                        doc.setFont(undefined, 'normal');
+                        doc.line(15, y + 3, 195, y + 3);
+                        y += 12;
+                    }
+                });
+                
+                // Summary section
+                y += 15;
+                if (y > 250) {
+                    doc.addPage();
+                    y = 20;
+                }
+                
+                doc.setFontSize(14);
+                doc.setFont(undefined, 'bold');
+                doc.text('Payment Summary:', 20, y);
+                doc.setFont(undefined, 'normal');
+                y += 10;
+                
+                doc.line(20, y, 195, y);
+                y += 10;
+                
+                const totalPaid = tenant.payments.reduce((sum, p) => sum + p.amount, 0);
+                const rentPayments = tenant.payments.filter(p => p.type === 'rent');
+                const otherPayments = tenant.payments.filter(p => p.type !== 'rent');
+                
+                doc.setFontSize(12);
+                doc.text(`Total Payments Made:`, 20, y);
+                doc.text(`Rs ${totalPaid.toLocaleString()}`, 195, y, null, null, 'right');
+                y += 10;
+                
+                doc.text(`Rent Payments:`, 20, y);
+                doc.text(`${rentPayments.length} (Rs ${rentPayments.reduce((sum, p) => sum + p.amount, 0).toLocaleString()})`, 195, y, null, null, 'right');
+                y += 10;
+                
+                doc.text(`Other Payments:`, 20, y);
+                doc.text(`${otherPayments.length} (Rs ${otherPayments.reduce((sum, p) => sum + p.amount, 0).toLocaleString()})`, 195, y, null, null, 'right');
+                
+            } else {
+                doc.setFontSize(12);
+                doc.text('No payment history available', 20, y);
+            }
+            
+            // Other Bills Section
+            if (tenant.otherBills && tenant.otherBills.length > 0) {
+                y += 30;
+                if (y > 250) {
+                    doc.addPage();
+                    y = 20;
+                }
+                
+                doc.setFontSize(14);
+                doc.setFont(undefined, 'bold');
+                doc.text('Other Bills:', 20, y);
+                doc.setFont(undefined, 'normal');
+                y += 15;
+                
+                // Table headers
+                doc.setFontSize(10);
+                doc.setFillColor(240, 240, 240);
+                doc.rect(15, y - 7, 180, 10, 'F');
+                
+                doc.setFont(undefined, 'bold');
+                doc.text('Type', 20, y);
+                doc.text('Description', 50, y);
+                doc.text('Amount (Rs)', 100, y, null, null, 'right');
+                doc.text('Status', 130, y);
+                doc.text('Due Date', 160, y);
+                
+                doc.setFont(undefined, 'normal');
+                doc.line(15, y + 3, 195, y + 3);
+                y += 12;
+                
+                // Table data
+                tenant.otherBills.forEach((bill, index) => {
+                    // Alternate row colors
+                    if (index % 2 === 1) {
+                        doc.setFillColor(248, 248, 248);
+                        doc.rect(15, y - 6, 180, 8, 'F');
+                    }
+                    
+                    doc.text(bill.type, 20, y);
+                    doc.text(bill.description.substring(0, 20), 50, y);
+                    doc.text(bill.amount.toLocaleString(), 100, y, null, null, 'right');
+                    doc.text(bill.paid ? 'Paid' : 'Pending', 130, y);
+                    doc.text(bill.dueDate || 'N/A', 160, y);
+                    
+                    y += 8;
+                    
+                    // Check if we need a new page
+                    if (y > 270) {
+                        doc.addPage();
+                        y = 20;
+                        
+                        // Repeat headers
+                        doc.setFillColor(240, 240, 240);
+                        doc.rect(15, y - 7, 180, 10, 'F');
+                        
+                        doc.setFont(undefined, 'bold');
+                        doc.text('Type', 20, y);
+                        doc.text('Description', 50, y);
+                        doc.text('Amount (Rs)', 100, y, null, null, 'right');
+                        doc.text('Status', 130, y);
+                        doc.text('Due Date', 160, y);
+                        
+                        doc.setFont(undefined, 'normal');
+                        doc.line(15, y + 3, 195, y + 3);
+                        y += 12;
+                    }
+                });
+            }
+            
+            // Documents Section
+            if (tenant.documents && tenant.documents.length > 0) {
+                y += 30;
+                if (y > 250) {
+                    doc.addPage();
+                    y = 20;
+                }
+                
+                doc.setFontSize(14);
+                doc.setFont(undefined, 'bold');
+                doc.text('Uploaded Documents:', 20, y);
+                doc.setFont(undefined, 'normal');
+                y += 15;
+                
+                // Table headers for documents
+                doc.setFontSize(10);
+                doc.setFillColor(240, 240, 240);
+                doc.rect(15, y - 7, 180, 10, 'F');
+                
+                doc.setFont(undefined, 'bold');
+                doc.text('Document Name', 20, y);
+                doc.text('Type', 100, y);
+                doc.text('Upload Date', 140, y);
+                doc.text('Size', 170, y);
+                
+                doc.setFont(undefined, 'normal');
+                doc.line(15, y + 3, 195, y + 3);
+                y += 12;
+                
+                tenant.documents.forEach((docItem, index) => {
+                    // Alternate row colors
+                    if (index % 2 === 1) {
+                        doc.setFillColor(248, 248, 248);
+                        doc.rect(15, y - 6, 180, 8, 'F');
+                    }
+                    
+                    if (y > 270) {
+                        doc.addPage();
+                        y = 20;
+                        
+                        // Repeat headers on new page
+                        doc.setFillColor(240, 240, 240);
+                        doc.rect(15, y - 7, 180, 10, 'F');
+                        
+                        doc.setFont(undefined, 'bold');
+                        doc.text('Document Name', 20, y);
+                        doc.text('Type', 100, y);
+                        doc.text('Upload Date', 140, y);
+                        doc.text('Size', 170, y);
+                        
+                        doc.setFont(undefined, 'normal');
+                        doc.line(15, y + 3, 195, y + 3);
+                        y += 12;
+                    }
+                    
+                    // Format file size
+                    const fileSize = docItem.size ? (docItem.size / 1024).toFixed(1) + ' KB' : 'N/A';
+                    
+                    doc.text(docItem.name.substring(0, 25), 20, y);
+                    doc.text(docItem.type.substring(0, 15), 100, y);
+                    doc.text(new Date(docItem.uploadDate).toLocaleDateString(), 140, y);
+                    doc.text(fileSize, 170, y);
+                    
+                    y += 8;
+                    
+                    // Embed document image if it's an image type
+                    if (docItem.type.startsWith('image/') && docItem.data) {
+                        try {
+                            // Add a new page for the document
+                            doc.addPage();
+                            y = 20;
+                            
+                            doc.setFontSize(14);
+                            doc.setFont(undefined, 'bold');
+                            doc.text(`Document: ${docItem.name}`, 20, y);
+                            doc.setFont(undefined, 'normal');
+                            y += 10;
+                            
+                            // Add document details
+                            doc.setFontSize(10);
+                            doc.text(`Type: ${docItem.type}`, 20, y);
+                            y += 6;
+                            doc.text(`Upload Date: ${new Date(docItem.uploadDate).toLocaleDateString()}`, 20, y);
+                            y += 10;
+                            
+                            // Try to embed the image
+                            const imgData = docItem.data;
+                            const imgProps = doc.getImageProperties(imgData);
+                            const pdfWidth = doc.internal.pageSize.getWidth() - 40;
+                            const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+                            
+                            // Check if image fits on current page
+                            if (pdfHeight > (doc.internal.pageSize.getHeight() - y - 20)) {
+                                // Scale to fit page
+                                const maxHeight = doc.internal.pageSize.getHeight() - y - 20;
+                                const maxWidth = doc.internal.pageSize.getWidth() - 40;
+                                const ratio = Math.min(maxWidth/imgProps.width, maxHeight/imgProps.height);
+                                const width = imgProps.width * ratio;
+                                const height = imgProps.height * ratio;
+                                doc.addImage(imgData, 20, y, width, height);
+                            } else {
+                                doc.addImage(imgData, 20, y, pdfWidth, pdfHeight);
+                            }
+                        } catch (error) {
+                            // If image embedding fails, add error note
+                            doc.text('Error embedding image: ' + docItem.name, 20, y);
+                        }
+                    }
+                });
+            }
+            
+            doc.save(`tenant-profile-report-${tenant.id}-${new Date().toISOString().split('T')[0]}.pdf`);
+        };
+    </script>
+</body>
+</html>
